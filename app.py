@@ -30,6 +30,7 @@ res_eps = st.sidebar.slider("Puntos para ε", 20, 100, 50, 10)
 
 R = 8.314
 T_alim = 300.0
+k = K0_BASE * np.exp(-ea / (R * Tin))
 
 # ==========================================
 # 2. FUNCIONES DEL MODELO
@@ -37,7 +38,6 @@ T_alim = 300.0
 def calcular_modelo(Tin_arr, eps_arr, m, Sin, cp, ea, t):
     datos = []
     for Tin in Tin_arr:
-        k = K0_BASE * np.exp(-ea / (R * Tin))
         XS = 1.0 - np.exp(-k * t)
         S_out = Sin * (1.0 - XS)
         T_ef = Tin + 15.0 * XS
