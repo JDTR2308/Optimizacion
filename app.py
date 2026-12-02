@@ -37,31 +37,31 @@ T_alim = 300.0
 def calcular_modelo(Tin_arr, eps_arr, m, Sin, cp, ea, t):
     datos = []
     for Tin in Tin_arr:
-        k0 = -np.log(1 - 0.985) / (t * np.exp(-ea / (R * 600.0)))
-        k  = k0 * np.exp(-ea / (R * Tin))
+        k = K0_BASE * np.exp(-ea / (R * Tin))
         XS = 1.0 - np.exp(-k * t)
         S_out = Sin * (1.0 - XS)
         T_ef = Tin + 15.0 * XS
         for eps in eps_arr:
             T_int = T_alim + eps * (T_ef - T_alim)
             Q_kJh = m * cp * (Tin - T_int)
-            datos.append({'Tin': Tin, 'epsilon': eps, 'XS': XS, 'S_out': S_out,
-                          'T_efluente': T_ef, 'T_intercambiador': T_int,
-                          'Q_horno_kW': Q_kJh / 3600.0, 'factible': S_out <= 10.0})
+            datos.append({
+                'Tin': Tin, 'epsilon': eps, 'XS': XS, 'S_out': S_out,
+                'T_efluente': T_ef, 'T_intercambiador': T_int,
+                'Q_horno_kW': Q_kJh / 3600.0, 'factible': S_out <= 10.0
+            })
     return pd.DataFrame(datos)
 
 
 def calcular_metricas_punto(tin_val, eps_val, m, cp, ea, t, sin, k0_factor=1.0):
-    """Evalúa un punto individual. k0_factor permite escalar k0 para sensibilidad."""
-    k0_base = -np.log(1 - 0.985) / (t * np.exp(-ea / (R * 600.0)))
-    k = (k0_base * k0_factor) * np.exp(-ea / (R * tin_val))
+    k = (K0_BASE * k0_factor) * np.exp(-ea / (R * tin_val))
     XS = 1.0 - np.exp(-k * t)
     S_out = sin * (1.0 - XS)
     T_ef = tin_val + 15.0 * XS
     T_int = T_alim + eps_val * (T_ef - T_alim)
     Q_kJh = m * cp * (tin_val - T_int)
-    return {'XS': XS, 'S_out': S_out, 'T_ef': T_ef, 'T_int': T_int,
-            'Q_kW': Q_kJh / 3600.0, 'Q_kJh': Q_kJh}
+    return {
+        'XS': XS, 'S_out': S_out, 'T_ef': T_ef, 'T_int': T_int,
+        'Q_kW': Q_kJh / 3600.0, 'Q_kJh': Q_kJh}
 
 # ==========================================
 # 3. GRID
